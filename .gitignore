@@ -43,3 +43,4 @@ out/
 
 # OS generated files
 Thumbs.db
+.commandcode
