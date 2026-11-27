@@ -27,8 +27,19 @@ export default function LoginForm() {
       router.push("/dashboard");
     }
     if (isError && error) {
+      const errorData =
+        "data" in error ? (error.data as any) : null;
+
+      // Unverified account — send the user to the verification screen.
+      if (errorData?.errors?.email?.[0]?.toLowerCase().includes("verify")) {
+        toast.error(errorData.errors.email[0]);
+        router.push(
+          `/verify-email?email=${encodeURIComponent(formData.email)}`
+        );
+        return;
+      }
+
       if ("status" in error) {
-        const errorData = error.data as any;
         toast.error(errorData?.message || `Error: ${error.status}`);
       } else if ("message" in error) {
         toast.error(error.message || "Login failed");
@@ -36,7 +47,7 @@ export default function LoginForm() {
         toast.error("Login failed");
       }
     }
-  }, [isError, isSuccess, router, error]);
+  }, [isError, isSuccess, router, error, formData.email]);
 
   return (
     <div className="tw:min-h-screen tw:bg-gradient-to-br tw:from-blue-50 tw:to-indigo-100 tw:flex tw:items-center tw:justify-center tw:p-4">

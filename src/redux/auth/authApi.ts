@@ -22,6 +22,31 @@ export const authApi = apiSlice.injectEndpoints({
         } catch (error) {}
       },
     }),
+    verifyEmail: builder.mutation({
+      query: (body: { email: string; code: string }) => ({
+        url: "/auth/verify-email",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["User"],
+      async onQueryStarted(arg, { queryFulfilled, dispatch }) {
+        try {
+          const result = await queryFulfilled;
+          if (result?.data?.token) {
+            dispatch(login(result.data));
+          }
+        } catch (error) {}
+      },
+    }),
+
+    resendVerification: builder.mutation({
+      query: (body: { email: string }) => ({
+        url: "/auth/resend-verification",
+        method: "POST",
+        body,
+      }),
+    }),
+
     login: builder.mutation({
       query: (data) => ({
         url: "/auth/login",
@@ -104,6 +129,8 @@ export const authApi = apiSlice.injectEndpoints({
 export const {
   useRegisterMutation,
   useLoginMutation,
+  useVerifyEmailMutation,
+  useResendVerificationMutation,
   useProfileQuery,
   useUpdateProfileMutation,
   useUpdatePasswordMutation,

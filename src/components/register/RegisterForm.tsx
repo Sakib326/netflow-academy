@@ -81,8 +81,8 @@ export default function RegisterForm() {
     setErrors({});
 
     try {
-      const response = await axios.post(
-        "https://admin.netflowacademy.com/api/auth/register",
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/auth/register`,
         formData,
         {
           headers: {
@@ -92,20 +92,16 @@ export default function RegisterForm() {
         }
       );
 
-      // Success
-      setMessage("Registration successful! Redirecting...");
+      // Account created — a verification code has been emailed.
+      setMessage(
+        "Registration successful! Redirecting to email verification..."
+      );
 
-      // Store token if provided
-      if (response.data.token) {
-        document.cookie = `token=${response.data.token}; path=/; max-age=${
-          7 * 24 * 60 * 60
-        }`; // 7 days
-      }
-
-      // Redirect after short delay
       setTimeout(() => {
-        router.push("/dashboard");
-      }, 1500);
+        router.push(
+          `/verify-email?email=${encodeURIComponent(formData.email)}`
+        );
+      }, 1200);
     } catch (error: any) {
       console.error("Registration error:", error);
 
