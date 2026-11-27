@@ -81,7 +81,7 @@ export default function RegisterForm() {
     setErrors({});
 
     try {
-      await axios.post(
+      const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/auth/register`,
         formData,
         {
@@ -92,16 +92,22 @@ export default function RegisterForm() {
         }
       );
 
-      // Account created — a verification code has been emailed.
+      const emailSent = response.data?.verification_email_sent !== false;
+
+      // Account created — pass along whether the code actually went out.
       setMessage(
-        "Registration successful! Redirecting to email verification..."
+        emailSent
+          ? "Registration successful! Redirecting to email verification..."
+          : "Account created, but we couldn't send the verification email. Please use \"Resend code\" on the next screen."
       );
 
       setTimeout(() => {
         router.push(
-          `/verify-email?email=${encodeURIComponent(formData.email)}`
+          `/verify-email?email=${encodeURIComponent(formData.email)}${
+            emailSent ? "" : "&mail=failed"
+          }`
         );
-      }, 1200);
+      }, 1800);
     } catch (error: any) {
       console.error("Registration error:", error);
 

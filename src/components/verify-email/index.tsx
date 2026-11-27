@@ -15,6 +15,7 @@ const VerifyEmail = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") ?? "";
+  const mailFailed = searchParams.get("mail") === "failed";
 
   const [digits, setDigits] = useState<string[]>(
     Array(CODE_LENGTH).fill("")
@@ -54,11 +55,12 @@ const VerifyEmail = () => {
   useEffect(() => {
     if (isError && error) {
       const data = "data" in error ? (error.data as any) : null;
-      toast.error(
+      const message =
         data?.errors?.code?.[0] ||
-          data?.message ||
-          "The verification code is invalid or has expired."
-      );
+        data?.message ||
+        "The verification code is invalid or has expired.";
+
+      toast.error(message);
       setDigits(Array(CODE_LENGTH).fill(""));
       inputsRef.current[0]?.focus();
     }
@@ -202,6 +204,13 @@ const VerifyEmail = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="tw:space-y-6">
+            {mailFailed && (
+              <div className="tw:p-4 tw:rounded-lg tw:text-sm tw:bg-amber-50 tw:text-amber-800 tw:border tw:border-amber-200">
+                We couldn&apos;t send the verification email. Check the address
+                is correct, then tap{" "}
+                <span className="tw:font-semibold">Resend code</span> below.
+              </div>
+            )}
             <div className="tw:flex tw:justify-center tw:gap-2 sm:tw:gap-3">
               {digits.map((digit, index) => (
                 <input
