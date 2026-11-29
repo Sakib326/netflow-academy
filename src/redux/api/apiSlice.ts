@@ -33,13 +33,14 @@ const baseQueryWithAuth: BaseQueryFn<
 
   if (
     result.error &&
-    (result.error.status === 401 || result.error.status === 403) &&
+    result.error.status === 401 &&
+    Cookies.get("token") &&
     !args?.url?.includes("/auth")
   ) {
     Cookies.remove("token", {
       domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
     });
-    window.location.href = `${process.env.NEXT_PUBLIC_BASE_URL}/login`;
+    window.location.href = "/login";
     throw result.error;
   }
 

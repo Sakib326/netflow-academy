@@ -81,7 +81,7 @@ export default function CoursesArea({ courses, pagination }: CoursesAreaProps) {
                             {course.category.name}
                           </a>
                         </div>
-                        <CourseMeta slug={course?.slug} />
+                        <CourseMeta course={course} />
                       </div>
                     </div>
                   </div>

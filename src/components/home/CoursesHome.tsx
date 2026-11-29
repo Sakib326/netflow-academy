@@ -91,7 +91,7 @@ export default function CoursesHome({ courses }: Props) {
 
                   <div className="cmeta">
                     <div className="smeta">
-                      <CourseMeta slug={course?.slug} />
+                      <CourseMeta course={course} />
                     </div>
                     <div className="ccategory">
                       <Link href={`/courses/${course?.category?.slug}`}>
